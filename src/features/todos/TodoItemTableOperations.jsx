@@ -22,9 +22,9 @@ function TodoItemTableOperations({itemInput, handleAdd, handleInputChange, handl
             <Filter
                 filteredField="checked"
                 options={[
-                    { value: null, label: "All" },
-                    { value: false, label: "Incomplete" },
-                    { value: true, label: "Done" },
+                    { value: "all", label: "All" },
+                    { value: "false", label: "Incomplete" },
+                    { value: "true", label: "Done" },
                 ]}
             />
 
