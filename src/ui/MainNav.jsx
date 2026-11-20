@@ -59,11 +59,46 @@ const StyledNavLink = styled(NavLink)`
     }
 `;
 
+// Log Out is an action, not a page, so it is a <button> styled like the links.
+// (A NavLink without `to` points at the current page, so it was always "active".)
+const NavButton = styled.button`
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    background: none;
+    border: none;
+    border-radius: var(--border-radius-sm);
+
+    color: var(--color-grey-600);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.5; /* override the global "button:has(svg) { line-height: 0 }" */
+    padding: 1.2rem 2.4rem;
+    transition: all 0.3s;
+
+    &:hover {
+        color: var(--color-grey-800);
+        background-color: var(--color-grey-50);
+    }
+
+    & svg {
+        width: 2.4rem;
+        height: 2.4rem;
+        color: var(--color-grey-400);
+        transition: all 0.3s;
+    }
+
+    &:hover svg {
+        color: var(--color-brand-600);
+    }
+`;
+
 // showLabels: the parent (Sidebar) decides whether there is room for text labels.
 // onNavigate: called when a link is clicked, so the mobile drawer can close itself.
 function MainNav({ showLabels = true, onNavigate }) {
     const {isAuthenticated} = useUser();
-    const {logout} = useLogOut();
+    const {logout, isLoggingOut} = useLogOut();
     const {isLoading, todo_list} = useFetchTodoList();
 
     return (
@@ -98,10 +133,10 @@ function MainNav({ showLabels = true, onNavigate }) {
                 {/*</StyledNavLink></li>*/}
                 {
                     isAuthenticated && (
-                        <li><StyledNavLink onClick={logout}>
+                        <li><NavButton onClick={() => logout()} disabled={isLoggingOut} aria-label="Log out">
                             <HiArrowRightOnRectangle/>
                             {showLabels && <span>Log Out</span>}
-                        </StyledNavLink>
+                        </NavButton>
                         </li>
                     )
                 }
