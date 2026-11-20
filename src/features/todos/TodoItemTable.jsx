@@ -43,7 +43,13 @@ function TodoItemTable({todoItems, accessLevel}) {
     });
 
     if (!todoItems || todoItems.length === 0) {
-        return <Empty resourceName="Todo Items" />;
+        // Still offer the "Add" button, otherwise an empty list could never get its first item
+        return (
+            <>
+                <Empty resourceName="Todo Items" />
+                <AddTodoItem accessLevel={accessLevel} />
+            </>
+        );
     }
 
     // Same permission rule as the single-item delete button in TodoItemRow
@@ -153,18 +159,24 @@ function TodoItemTable({todoItems, accessLevel}) {
                 </Menus>
             </Section>
 
-            {/* Add button for creating new todo items */}
-            <Modal>
-                { accessLevel > TODO_MODE_VIEW && (
-                    <Modal.Open opens="todo-item-form">
-                        <Button variation="primary">Add New Todo Item</Button>
-                    </Modal.Open>
-                )}
-                <Modal.Window name="todo-item-form">
-                    <TodoItemForm />
-                </Modal.Window>
-            </Modal>
+            <AddTodoItem accessLevel={accessLevel} />
         </>
+    );
+}
+
+// Button + modal form for creating new todo items (users with edit access or higher)
+function AddTodoItem({ accessLevel }) {
+    if (accessLevel <= TODO_MODE_VIEW) return null;
+
+    return (
+        <Modal>
+            <Modal.Open opens="todo-item-form">
+                <Button variation="primary">Add New Todo Item</Button>
+            </Modal.Open>
+            <Modal.Window name="todo-item-form">
+                <TodoItemForm />
+            </Modal.Window>
+        </Modal>
     );
 }
 
