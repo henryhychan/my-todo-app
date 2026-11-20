@@ -6,7 +6,6 @@ import Empty from "../ui/Empty";
 import TodoItemTable from "../features/todos/TodoItemTable";
 import { useUser } from "../features/authentication/useUser.js";
 import { useFetchTodoList } from "../features/todos/useCrudTodoList.js";
-import { useFetchTodoShare } from "../features/todos/useCrudTodoShare.js";
 import { useFetchTodoItems, useCreateTodoItem, useFetchTodoShareItems } from "../features/todos/useCrudTodoItems.js";
 import { useSearchParams, useParams } from "react-router";
 import { useState, useMemo } from "react";
@@ -22,7 +21,6 @@ function TodoItems() {
     const { isLoading: isLoadingItems, todos_items } = useFetchTodoItems();
     const { isLoading, todo_list = [], error} = useFetchTodoList(list_id);
 
-    const { todo_share } = useFetchTodoShare(list_id);
 //    const { isLoading: isLoadingItems, todos_items } = useFetchTodoShareItems();
     const [ itemInput, setItemInput ] = useState("");
     const checked = searchParams.get("checked");
@@ -67,8 +65,7 @@ function TodoItems() {
             <p>Create a new ToDo List</p>
         </>
     );
-    // console.log(todo_list);
-    // console.log(todo_list?.at(0)?.id);
+    const list = todo_list[0];
 
      function handleInputChange(e) {
          e.preventDefault();
@@ -78,15 +75,6 @@ function TodoItems() {
 
      function handleClearInput() {
          setItemInput("");
-     }
-
-     function checkAccess() {
-//        console.log(JSON.stringify(todo_list));
-//        console.log(JSON.stringify(todo_share));
-        if (todo_list.at(0).list_owner === user?.user.id) return TODO_MODE_ALL;
-        if (!todo_share || todo_share.at(0).share_level > TODO_MODE_NO_ACCESS) return todo_share.at(0).share_level;
-
-        return TODO_MODE_NO_ACCESS;
      }
 
      function handleAdd(e) {
@@ -106,18 +94,23 @@ function TodoItems() {
 
          createTodoItem({
              name: itemInput,
-             list_id: todo_list.at(0).list_id,
+             list_id: list.list_id,
          });
          setItemInput(""); // clear input after creating
      }
 
-     const access_level = checkAccess();
+     // `todo_list` comes from todos_share_list_view filtered by share_to = current user,
+     // so `list.share_level` is already THIS user's level (not someone else's share).
+     // The owner's row has share_level 0, so the owner check must come first.
+     const access_level = list.list_owner === user?.user.id
+         ? TODO_MODE_ALL
+         : (list.share_level ?? TODO_MODE_NO_ACCESS);
 
 
      return (
          <>
              <Row type="horizontal">
-                 <Heading as="h1">{todo_list.at(0).name}</Heading>
+                 <Heading as="h1">{list.name}</Heading>
              </Row>
              { access_level > TODO_MODE_NO_ACCESS ? (
              <>
@@ -131,7 +124,7 @@ function TodoItems() {
                  <TodoItemTable todoItems={filteredTodos} accessLevel={access_level}/>
              </>
              ) : (
-                 <Empty resourceName={`privilege on "${todo_list.at(0).name}"`}></Empty>
+                 <Empty resourceName={`privilege on "${list.name}"`}></Empty>
              )}
          </>
      );
