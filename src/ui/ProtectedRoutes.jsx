@@ -15,20 +15,23 @@ const FullPage = styled.div`
 function ProtectedRoute({ children }) {
     const navigate = useNavigate();
     // 1. Load the authenticated users
-    const { isLoading, isAuthenticated} = useUser();
+    const { isLoading, isFetching, isAuthenticated} = useUser();
 
-//    console.log(`User is authenticated ${isAuthenticated}`);
+    // A cached "not logged in" result can be out of date (e.g. right after signing up),
+    // so while a fresh check is running we wait for it instead of redirecting.
+    const isChecking = isLoading || (!isAuthenticated && isFetching);
+
     // 2. If there is NO AUTHENTICATED user, redirect back to login
     useEffect(
         function () {
-            if (!isAuthenticated && !isLoading)
+            if (!isAuthenticated && !isChecking)
                 navigate('/login');
         },
-        [isAuthenticated, isLoading, navigate]
+        [isAuthenticated, isChecking, navigate]
     );
 
     // 3. while loading, show a spinner
-    if (isLoading) {
+    if (isChecking) {
         return (
             <FullPage>
                 <Spinner />

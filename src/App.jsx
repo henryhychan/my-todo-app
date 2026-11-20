@@ -19,8 +19,9 @@ const queryClient = new QueryClient({
         queries: {
             refetchOnWindowFocus: false,
             retry: false,
-            // gcTime: 1000 * 60, // 1 minutes
-            gcTime: 0, // Disable garbage collection for queries
+            // gcTime is left at its default (5 minutes): unused data stays cached, so going
+            // back to a page shows it instantly while it refreshes in the background.
+            // (gcTime: 0 does NOT disable garbage collection - it throws data away immediately.)
         },
     },
 });
