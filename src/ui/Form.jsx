@@ -1,9 +1,9 @@
 import styled, { css } from "styled-components";
 
+// `type` defaults to "regular" (React 19 ignores defaultProps on function components)
 const StyledForm = styled.form`
-  ${(props) =>
-    // props.type !== "modal" &&
-    props.type === "regular" &&
+  ${({ type = "regular" }) =>
+    type === "regular" &&
     css`
       padding: 2.4rem 4rem;
 
@@ -26,10 +26,6 @@ const StyledForm = styled.form`
   overflow: auto;
   font-size: 1.4rem;
 `;
-
-StyledForm.defaultProps = {
-  type: "regular",
-}
 
 const FormWrapper = styled.div`
   width: 100%;
