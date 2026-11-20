@@ -26,7 +26,7 @@ export async function updateTodoShareApi(todoShare) {
 
     if (error) {
         console.error(error);
-        throw new Error("Todo Item could not be saved");
+        throw new Error("Todo Sharing could not be updated");
     }
 
     return data;

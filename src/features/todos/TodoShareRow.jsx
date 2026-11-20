@@ -11,8 +11,8 @@ function TodoShareRow({share}) {
     const { deleteTodoShare } = useDeleteTodoShare();
 
     function handleChangeAccess(e) {
-        e.preventDefault();
-        updateTodoShare(data);
+        // <select> values are always strings, so convert back to a number for the smallint column
+        updateTodoShare({ id: share.id, share_level: Number(e.target.value) });
     }
 
     function handleDeleteAccess(e) {
@@ -29,7 +29,7 @@ function TodoShareRow({share}) {
                              {value: 2, label: "Edit"},
                              {value: 3, label: "All (Include Delete)"},]
                      }
-                     value={share.share_level} onChange={handleChangeAccess}/></div>
+                     value={share.share_level} onChange={handleChangeAccess} disabled={isUpdating}/></div>
         <div>
             <ButtonIcon onClick={handleDeleteAccess}>
                 <HiTrash/>
