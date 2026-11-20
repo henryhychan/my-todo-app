@@ -119,7 +119,8 @@ function TodoItemTable({todoItems, accessLevel}) {
                 )}
 
                 <Menus>
-                    <Table columns={showSelection ? "3.2rem 0.3fr 4.2fr 3.2rem" : "0.3fr 4.2fr 3.2rem"}>
+                    {/* last column is "auto" so the eye / edit / delete buttons always fit */}
+                    <Table columns={showSelection ? "3.2rem 0.3fr 4.2fr auto" : "0.3fr 4.2fr auto"}>
                         <Table.Header>
                             {showSelection && (
                                 <Checkbox
