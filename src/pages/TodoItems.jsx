@@ -32,7 +32,7 @@ function TodoItems() {
     }
 
     // derive filtered list from source (todos_items) and inputs
-    let itemsAfterCheckedFilter = useMemo(() => {
+    const itemsAfterCheckedFilter = useMemo(() => {
         if (!Array.isArray(todos_items)) return [];
         if (checked === null || checked === "all") return todos_items;
         if (checked === "true") return todos_items.filter(i => i.checked === true);
@@ -41,20 +41,24 @@ function TodoItems() {
     }, [todos_items, checked]);
 
     const filteredTodos = useMemo(() => {
-        if (!itemInput || itemInput.trim() === "") return itemsAfterCheckedFilter;
+        // Split on any whitespace and drop empty strings (e.g. from double spaces)
+        const searchWords = itemInput.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-        let searchWords = itemInput.trim().toLowerCase().split(" ");
-        // search multiple words & tags
-        searchWords.forEach((elem) => {
-            if (elem.startsWith("#") && elem.length > 2) {
-                elem = elem.slice(1);
-                itemsAfterCheckedFilter = itemsAfterCheckedFilter.filter(todo => todo?.tags ? (todo.tags.some((tag) => tag.toLowerCase().includes(elem))): false);
+        // Work on a LOCAL variable. Reassigning a variable from outside the hook
+        // (as before) only works by accident and ESLint warns about it.
+        let result = itemsAfterCheckedFilter;
+
+        // search multiple words & tags: every word narrows the result further
+        for (const word of searchWords) {
+            if (word.startsWith("#") && word.length > 2) {
+                const tag = word.slice(1);
+                result = result.filter((todo) => (todo.tags ?? []).some((t) => t.toLowerCase().includes(tag)));
             } else {
-                itemsAfterCheckedFilter = itemsAfterCheckedFilter.filter(todo => (todo.name || "").toLowerCase().includes(elem))
+                result = result.filter((todo) => (todo.name || "").toLowerCase().includes(word));
             }
-        });
+        }
 
-        return itemsAfterCheckedFilter;
+        return result;
     }, [itemsAfterCheckedFilter, itemInput]);
 
     if (isLoading || isLoadingItems) return (<Spinner/>);
