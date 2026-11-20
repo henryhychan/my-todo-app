@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import { getTodoList, createTodoList, getShareTodoList } from "../../services/apiTodoList.js";
+import { getTodoList, createTodoList, getShareTodoList, deleteTodoList as deleteTodoListApi } from "../../services/apiTodoList.js";
+import { useFormMutation } from "../../hooks/FormMutationHandler.js";
 
 export function useFetchTodoList(id) {
   // This hook can be used to fetch Todo List data
@@ -41,4 +42,17 @@ export function useCreateTodoList() {
         createTodoList: mutation.mutate,
         isCreating: mutation.isPending,
     };
+}
+
+// Delete a whole list (its items are removed by the database cascade).
+// Invalidating ['todos_list'] refreshes both the list table and the sidebar links.
+export function useDeleteTodoList() {
+    const { mutate: deleteTodoList, isPending: isDeleting } = useFormMutation({
+        mutationFn: deleteTodoListApi,
+        queryKey: ["todos_list"],
+        successMessage: "Todo List deleted successfully!",
+        errorMessage: "Failed to delete Todo List",
+    });
+
+    return { deleteTodoList, isDeleting };
 }

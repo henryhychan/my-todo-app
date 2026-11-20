@@ -76,6 +76,10 @@ function TodoItems() {
          setItemInput(inputValue);
      }
 
+     function handleClearInput() {
+         setItemInput("");
+     }
+
      function checkAccess() {
 //        console.log(JSON.stringify(todo_list));
 //        console.log(JSON.stringify(todo_share));
@@ -118,7 +122,12 @@ function TodoItems() {
              { access_level > TODO_MODE_NO_ACCESS ? (
              <>
 
-                 <TodoItemTableOperations handleInputChange={handleInputChange} handleAdd={handleAdd} itemInput={itemInput} accessLevel={access_level}/>
+                 <TodoItemTableOperations
+                     handleInputChange={handleInputChange}
+                     handleClearInput={handleClearInput}
+                     handleAdd={handleAdd}
+                     itemInput={itemInput}
+                     accessLevel={access_level}/>
                  <TodoItemTable todoItems={filteredTodos} accessLevel={access_level}/>
              </>
              ) : (

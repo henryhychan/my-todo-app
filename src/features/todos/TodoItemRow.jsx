@@ -38,7 +38,7 @@ const Stacked = styled.div`
   }
 `;
 
-function TodoItemRow({ todo, tagColoursMap, accessLevel }) {
+function TodoItemRow({ todo, tagColoursMap, accessLevel, isSelecting = false, isSelected = false, onToggleSelect }) {
 //    const [ show, setShow ] = useState(false);
     const { deleteTodoItem, isDeleting } = useDeleteTodoItem();
     const { editTodoItem, isEditing } = useEditTodoItem();
@@ -83,6 +83,15 @@ function TodoItemRow({ todo, tagColoursMap, accessLevel }) {
 
     return (
         <Table.Row>
+            {/* Extra first column, only shown while the table is in "Select" mode */}
+            {isSelecting && (
+                <Checkbox
+                    id={`select-item-${id}`}
+                    checked={isSelected}
+                    onChange={() => onToggleSelect(id)}
+                    aria-label={`Select "${name}"`}
+                />
+            )}
             <div>
             <TodoItem>
                 <Checkbox id={id} checked={isChecked} onChange={handleCheck} disabled={accessLevel <= TODO_MODE_VIEW}/>

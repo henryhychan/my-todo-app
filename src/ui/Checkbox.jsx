@@ -30,7 +30,9 @@ const StyledCheckbox = styled.div`
   }
 `;
 
-function Checkbox({ checked, onChange, disabled = false, id, children }) {
+// `...props` forwards anything else (aria-label, name, onBlur, and in React 19 also `ref`)
+// to the real <input>. This is what lets react-hook-form's register() work on this component.
+function Checkbox({ checked, onChange, disabled = false, id, children, ...props }) {
   return (
     <StyledCheckbox>
       <input
@@ -39,6 +41,7 @@ function Checkbox({ checked, onChange, disabled = false, id, children }) {
         checked={checked}
         onChange={onChange}
         disabled={disabled}
+        {...props}
       />
       <label htmlFor={!disabled ? id : ""}>{children}</label>
     </StyledCheckbox>

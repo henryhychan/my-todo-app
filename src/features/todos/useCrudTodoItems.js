@@ -6,6 +6,7 @@ import {
     getTodoItem,
     createEditTodoItem,
     deleteTodoItem as deleteTodoItemApi,
+    deleteTodoItems as deleteTodoItemsApi,
     getTodoItemsTags,
     getTodoShareItemsByList
 } from "../../services/apiTodoItems.js";
@@ -114,4 +115,16 @@ export function useDeleteTodoItem() {
     });
 
     return {deleteTodoItem, isDeleting};
+}
+
+// Delete several todo items at once (takes an array of ids)
+export function useDeleteTodoItems() {
+    const {mutate: deleteTodoItems, isPending: isDeleting} = useFormMutation({
+        mutationFn: deleteTodoItemsApi,
+        queryKey: ['todos_items'],
+        successMessage: "Selected todo items deleted successfully!",
+        errorMessage: "Failed to delete the selected todo items",
+    });
+
+    return {deleteTodoItems, isDeleting};
 }

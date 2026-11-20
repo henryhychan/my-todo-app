@@ -13,8 +13,6 @@ import {useUser} from "../features/authentication/useUser.js";
 import {useLogOut} from "../features/authentication/useLogInOut.js";
 import {useFetchTodoList} from "../features/todos/useCrudTodoList.js";
 
-import { useMediaQuery, MediaQuery } from 'react-responsive';
-
 const NavList = styled.ul`
     display: flex;
     flex-direction: column;
@@ -61,33 +59,30 @@ const StyledNavLink = styled(NavLink)`
     }
 `;
 
-function MainNav() {
+// showLabels: the parent (Sidebar) decides whether there is room for text labels.
+// onNavigate: called when a link is clicked, so the mobile drawer can close itself.
+function MainNav({ showLabels = true, onNavigate }) {
     const {isAuthenticated} = useUser();
     const {logout} = useLogOut();
     const {isLoading, todo_list} = useFetchTodoList();
-    const isDesktopOrLaptop = useMediaQuery({query: '(min-width: 1224px)'});
 
     return (
         <nav>
             <NavList>
-                <li><StyledNavLink to="/dashboard">
+                <li><StyledNavLink to="/dashboard" onClick={onNavigate}>
                     <HiOutlineHome/>
-                    <MediaQuery minWidth={1224}>
-                        <span>Home</span>
-                    </MediaQuery>
+                    {showLabels && <span>Home</span>}
                 </StyledNavLink></li>
-                <li><StyledNavLink to="/todo-list">
+                <li><StyledNavLink to="/todo-list" onClick={onNavigate}>
                     <GoChecklist/>
-                    <MediaQuery minWidth={1224}>
-                        <span>ToDo List</span>
-                    </MediaQuery>
+                    {showLabels && <span>ToDo List</span>}
                 </StyledNavLink>
                 </li>
                 {
-                    isAuthenticated && todo_list && todo_list.length > 0 && isDesktopOrLaptop && (
+                    isAuthenticated && todo_list && todo_list.length > 0 && showLabels && (
                         todo_list.map((list) =>
                             (<li key={list.list_id}>
-                                <StyledNavLink to={`/todo-list/${list.list_id}`} key={list.list_id}>
+                                <StyledNavLink to={`/todo-list/${list.list_id}`} onClick={onNavigate}>
                                     <LuSquareCheckBig/> <span>{list.name}</span>
                                 </StyledNavLink>
                             </li>)
@@ -105,9 +100,7 @@ function MainNav() {
                     isAuthenticated && (
                         <li><StyledNavLink onClick={logout}>
                             <HiArrowRightOnRectangle/>
-                            <MediaQuery minWidth={1224}>
-                                <span>Log Out</span>
-                            </MediaQuery>
+                            {showLabels && <span>Log Out</span>}
                         </StyledNavLink>
                         </li>
                     )
