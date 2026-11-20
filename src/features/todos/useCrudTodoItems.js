@@ -21,12 +21,8 @@ export function useFetchTodoItems() {
     const {isPending: isLoading, data: todos_items, error} = useQuery({
         queryKey: ['todos_items', list_id],
         queryFn: () => getTodoItemsByList(list_id),
-        onSuccess: (data) => {
-//            console.log(data);
-        },
-        onError: (error) => {
-            console.error("Error fetching Todo Items:", error);
-        },
+        // Note: TanStack Query v5 removed onSuccess/onError from useQuery (they were
+        // silently ignored). Errors are logged in the API function and returned as `error`.
     });
 
     return {isLoading, todos_items, error};
@@ -47,12 +43,6 @@ export function useFetchTodoShareItems() {
         queryKey: ['todos_items', list_id, user?.user.id],
         queryFn: () => getTodoShareItemsByList(list_id, user?.user.id),
         // enabled: !!list_id && !!user?.user?.id,
-        onSuccess: (data) => {
-//            console.log(data);
-        },
-        onError: (error) => {
-            console.error("Error fetching Todo Items:", error);
-        },
     });
 
     return {isLoading, todos_items, error};

@@ -21,12 +21,6 @@ export function useFetchTodoShare(list_id) {
     queryKey: ["todos_share", list_id],
     // queryFn: () => getTodoList(id),
     queryFn: () => getTodoShareApi(list_id),
-    onSuccess: (data) => {
-//      console.log(data);
-    },
-    onError: (error) => {
-      console.error("Error fetching Todo Share:", error);
-    },
   });
 
   return { isLoading, todo_share, error };

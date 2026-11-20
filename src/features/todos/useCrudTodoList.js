@@ -10,12 +10,6 @@ export function useFetchTodoList(id) {
     queryKey: ['todos_list', id],
     // queryFn: () => getTodoList(id),
     queryFn: () => getShareTodoList(id),
-    onSuccess: (data) => {
-//      console.log(data);
-    },
-    onError: (error) => {
-      console.error("Error fetching Todo List:", error);
-    },
   });
 
   return {isLoading, todo_list, error};
