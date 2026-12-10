@@ -4,12 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
 export function useUser() {
-    const { isLoading, data: user} = useQuery({
+    const { isLoading, isFetching, data: user} = useQuery({
         queryKey: ['user'],
         queryFn: getCurrentUser,
     });
 
-    return {isLoading, user, isAuthenticated: user?.user?.role === "authenticated"};
+    return {isLoading, isFetching, user, isAuthenticated: user?.user?.role === "authenticated"};
 }
 
 export function useSignUp() {

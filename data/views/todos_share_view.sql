@@ -1,6 +1,7 @@
 drop view public.todos_share_view;
 
-create view public.todos_share_view as (
+-- security_invoker: apply the caller's RLS policies (see data/policy/setup_rls_policy.sql)
+create view public.todos_share_view with (security_invoker = true) as (
   select
     s.id,
     s.list_id,

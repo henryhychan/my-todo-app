@@ -6,6 +6,7 @@ import {
     getTodoItem,
     createEditTodoItem,
     deleteTodoItem as deleteTodoItemApi,
+    deleteTodoItems as deleteTodoItemsApi,
     getTodoItemsTags,
     getTodoShareItemsByList
 } from "../../services/apiTodoItems.js";
@@ -18,14 +19,13 @@ export function useFetchTodoItems() {
 
     // This hook can be used to fetch Todo List data
     const {isPending: isLoading, data: todos_items, error} = useQuery({
-        queryKey: ['todos_items', list_id],
+        // Keys are labelled ('list' / 'shared-list' / 'item' / 'tags') so different kinds of
+        // data never share a cache entry: without the label, list 5 and item 5 would both be
+        // ['todos_items', 5]. invalidateQueries({ queryKey: ['todos_items'] }) still matches all of them.
+        queryKey: ['todos_items', 'list', list_id],
         queryFn: () => getTodoItemsByList(list_id),
-        onSuccess: (data) => {
-//            console.log(data);
-        },
-        onError: (error) => {
-            console.error("Error fetching Todo Items:", error);
-        },
+        // Note: TanStack Query v5 removed onSuccess/onError from useQuery (they were
+        // silently ignored). Errors are logged in the API function and returned as `error`.
     });
 
     return {isLoading, todos_items, error};
@@ -43,15 +43,9 @@ export function useFetchTodoShareItems() {
 
     // This hook can be used to fetch Todo List data
     const {isPending: isLoading, data: todos_items, error} = useQuery({
-        queryKey: ['todos_items', list_id, user?.user.id],
+        queryKey: ['todos_items', 'shared-list', list_id, user?.user.id],
         queryFn: () => getTodoShareItemsByList(list_id, user?.user.id),
         // enabled: !!list_id && !!user?.user?.id,
-        onSuccess: (data) => {
-//            console.log(data);
-        },
-        onError: (error) => {
-            console.error("Error fetching Todo Items:", error);
-        },
     });
 
     return {isLoading, todos_items, error};
@@ -61,7 +55,7 @@ export function useFetchTodoShareItems() {
 // Fetch single todo item
 export function useFetchTodoItem(itemId) {
     const {isPending: isLoading, data: todoItem, error} = useQuery({
-        queryKey: ['todos_items', itemId],
+        queryKey: ['todos_items', 'item', itemId],
         queryFn: () => getTodoItem(itemId),
         enabled: !!itemId,
     });
@@ -114,4 +108,16 @@ export function useDeleteTodoItem() {
     });
 
     return {deleteTodoItem, isDeleting};
+}
+
+// Delete several todo items at once (takes an array of ids)
+export function useDeleteTodoItems() {
+    const {mutate: deleteTodoItems, isPending: isDeleting} = useFormMutation({
+        mutationFn: deleteTodoItemsApi,
+        queryKey: ['todos_items'],
+        successMessage: "Selected todo items deleted successfully!",
+        errorMessage: "Failed to delete the selected todo items",
+    });
+
+    return {deleteTodoItems, isDeleting};
 }

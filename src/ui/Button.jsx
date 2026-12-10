@@ -50,14 +50,11 @@ const Button = styled.button`
   color: var(--color-brand-100);
   background-color: var(--color-brand-600);
   cursor: pointer;
-  
-  ${(props) => sizes[props.size]}
-  ${(props) => variations[props.variation]}
-`;
 
-Button.defaultProps = {
-  variation: 'primary',
-  size: 'large'
-}
+  /* React 19 ignores defaultProps on function components (styled-components are
+     function components), so the defaults live here as default parameter values. */
+  ${({ size = "large" }) => sizes[size]}
+  ${({ variation = "primary" }) => variations[variation]}
+`;
 
 export default Button;

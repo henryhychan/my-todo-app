@@ -15,8 +15,9 @@ const FilterButton = styled.button`
   background-color: var(--color-grey-0);
   border: none;
 
+  /* $active is a transient prop: used for styling, not passed to the DOM <button> */
   ${(props) =>
-    props.active &&
+    props.$active &&
     css`
       background-color: var(--color-brand-600);
       color: var(--color-brand-50);
@@ -35,14 +36,15 @@ const FilterButton = styled.button`
   }
 `;
 
-function Filter({ filteredField, options = [], selected, onChange }) {
+// Option values must be STRINGS: they are stored in the URL (?checked=false),
+// and searchParams.get() always returns a string, so `false === "false"` would never match.
+function Filter({ filteredField, options = [] }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentFilter = searchParams.get(filteredField) || options[0].value;
 
   function handleClick(value) {
     searchParams.set(filteredField, value);
     setSearchParams(searchParams);
-    // onChange?.(value);
   }
 
   return (
@@ -51,7 +53,8 @@ function Filter({ filteredField, options = [], selected, onChange }) {
         <FilterButton
           key={option.value}
           onClick={() => handleClick(option.value)}
-          active={currentFilter === option.value}>
+          $active={currentFilter === option.value}
+          aria-pressed={currentFilter === option.value}>
           {option.label}
           </FilterButton>))}
       {/* <FilterButton onClick={() => handleClick("all")}>All</FilterButton>

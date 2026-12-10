@@ -42,20 +42,6 @@ export async function createUser({user_id, email, fullName}) {
 }
 
 
-export async function getCurrentUserProfile({ id }) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-    });
-
-    if (error) {
-        throw new Error(error.message);
-    }
-
-    // console.log(data);
-    return data;
-}
-
 export async function getUserByEmail( email ) {
     const { data, error } = await supabase.from("todos_users")
         .select("*")

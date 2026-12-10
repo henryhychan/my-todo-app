@@ -1,14 +1,16 @@
 import styled, { css } from "styled-components";
 
+// `type` defaults to "vertical". (React 19 ignores Row.defaultProps, so the
+// default is written as a default parameter value instead.)
 const Row = styled.div`
     display: flex;
-    
-    ${(props) => props.type === 'horizontal' && 
+
+    ${({ type = "vertical" }) => type === 'horizontal' &&
             css`
                 justify-content: space-between;
                 align-items: center;
     `};
-    ${(props) => props.type === 'vertical' &&
+    ${({ type = "vertical" }) => type === 'vertical' &&
             css`
                 flex-direction: column;
                 gap: 1.6rem;
@@ -17,7 +19,4 @@ const Row = styled.div`
     `};
 `;
 
-Row.defaultProps = {
-    type: 'vertical',
-}
 export default Row;

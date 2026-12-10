@@ -114,3 +114,21 @@ export async function deleteTodoItem(id) {
     }
     return data;
 }
+
+// Delete several items in ONE request: DELETE ... WHERE id IN (1, 2, 3)
+export async function deleteTodoItems(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+        throw new Error("No Todo Items selected");
+    }
+
+    const { data, error } = await supabase
+        .from("todos_items")
+        .delete()
+        .in("id", ids);
+
+    if (error) {
+        console.error(error);
+        throw new Error("Todo Items could not be deleted");
+    }
+    return data;
+}

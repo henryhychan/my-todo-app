@@ -1,5 +1,6 @@
 
-create view public.todos_share_items_view as (
+-- security_invoker: apply the caller's RLS policies (see data/policy/setup_rls_policy.sql)
+create view public.todos_share_items_view with (security_invoker = true) as (
   select 
     i.id,
     i.created_at,

@@ -14,6 +14,14 @@ const StyledModal = styled.div`
   box-shadow: var(--shadow-lg);
   padding: 3.2rem 4rem;
   transition: all 0.5s;
+  /* never grow beyond the screen; scroll inside the modal instead */
+  max-width: calc(100vw - 3.2rem);
+  max-height: calc(100vh - 3.2rem);
+  overflow: auto;
+
+  @media (max-width: 768px) {
+    padding: 2.4rem 1.6rem;
+  }
 `;
 
 const Overlay = styled.div`

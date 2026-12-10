@@ -6,7 +6,6 @@ import Empty from "../ui/Empty";
 import TodoItemTable from "../features/todos/TodoItemTable";
 import { useUser } from "../features/authentication/useUser.js";
 import { useFetchTodoList } from "../features/todos/useCrudTodoList.js";
-import { useFetchTodoShare } from "../features/todos/useCrudTodoShare.js";
 import { useFetchTodoItems, useCreateTodoItem, useFetchTodoShareItems } from "../features/todos/useCrudTodoItems.js";
 import { useSearchParams, useParams } from "react-router";
 import { useState, useMemo } from "react";
@@ -22,7 +21,6 @@ function TodoItems() {
     const { isLoading: isLoadingItems, todos_items } = useFetchTodoItems();
     const { isLoading, todo_list = [], error} = useFetchTodoList(list_id);
 
-    const { todo_share } = useFetchTodoShare(list_id);
 //    const { isLoading: isLoadingItems, todos_items } = useFetchTodoShareItems();
     const [ itemInput, setItemInput ] = useState("");
     const checked = searchParams.get("checked");
@@ -34,7 +32,7 @@ function TodoItems() {
     }
 
     // derive filtered list from source (todos_items) and inputs
-    let itemsAfterCheckedFilter = useMemo(() => {
+    const itemsAfterCheckedFilter = useMemo(() => {
         if (!Array.isArray(todos_items)) return [];
         if (checked === null || checked === "all") return todos_items;
         if (checked === "true") return todos_items.filter(i => i.checked === true);
@@ -43,20 +41,24 @@ function TodoItems() {
     }, [todos_items, checked]);
 
     const filteredTodos = useMemo(() => {
-        if (!itemInput || itemInput.trim() === "") return itemsAfterCheckedFilter;
+        // Split on any whitespace and drop empty strings (e.g. from double spaces)
+        const searchWords = itemInput.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-        let searchWords = itemInput.trim().toLowerCase().split(" ");
-        // search multiple words & tags
-        searchWords.forEach((elem) => {
-            if (elem.startsWith("#") && elem.length > 2) {
-                elem = elem.slice(1);
-                itemsAfterCheckedFilter = itemsAfterCheckedFilter.filter(todo => todo?.tags ? (todo.tags.some((tag) => tag.toLowerCase().includes(elem))): false);
+        // Work on a LOCAL variable. Reassigning a variable from outside the hook
+        // (as before) only works by accident and ESLint warns about it.
+        let result = itemsAfterCheckedFilter;
+
+        // search multiple words & tags: every word narrows the result further
+        for (const word of searchWords) {
+            if (word.startsWith("#") && word.length > 2) {
+                const tag = word.slice(1);
+                result = result.filter((todo) => (todo.tags ?? []).some((t) => t.toLowerCase().includes(tag)));
             } else {
-                itemsAfterCheckedFilter = itemsAfterCheckedFilter.filter(todo => (todo.name || "").toLowerCase().includes(elem))
+                result = result.filter((todo) => (todo.name || "").toLowerCase().includes(word));
             }
-        });
+        }
 
-        return itemsAfterCheckedFilter;
+        return result;
     }, [itemsAfterCheckedFilter, itemInput]);
 
     if (isLoading || isLoadingItems) return (<Spinner/>);
@@ -67,8 +69,7 @@ function TodoItems() {
             <p>Create a new ToDo List</p>
         </>
     );
-    // console.log(todo_list);
-    // console.log(todo_list?.at(0)?.id);
+    const list = todo_list[0];
 
      function handleInputChange(e) {
          e.preventDefault();
@@ -76,13 +77,8 @@ function TodoItems() {
          setItemInput(inputValue);
      }
 
-     function checkAccess() {
-//        console.log(JSON.stringify(todo_list));
-//        console.log(JSON.stringify(todo_share));
-        if (todo_list.at(0).list_owner === user?.user.id) return TODO_MODE_ALL;
-        if (!todo_share || todo_share.at(0).share_level > TODO_MODE_NO_ACCESS) return todo_share.at(0).share_level;
-
-        return TODO_MODE_NO_ACCESS;
+     function handleClearInput() {
+         setItemInput("");
      }
 
      function handleAdd(e) {
@@ -102,27 +98,37 @@ function TodoItems() {
 
          createTodoItem({
              name: itemInput,
-             list_id: todo_list.at(0).list_id,
+             list_id: list.list_id,
          });
          setItemInput(""); // clear input after creating
      }
 
-     const access_level = checkAccess();
+     // `todo_list` comes from todos_share_list_view filtered by share_to = current user,
+     // so `list.share_level` is already THIS user's level (not someone else's share).
+     // The owner's row has share_level 0, so the owner check must come first.
+     const access_level = list.list_owner === user?.user.id
+         ? TODO_MODE_ALL
+         : (list.share_level ?? TODO_MODE_NO_ACCESS);
 
 
      return (
          <>
              <Row type="horizontal">
-                 <Heading as="h1">{todo_list.at(0).name}</Heading>
+                 <Heading as="h1">{list.name}</Heading>
              </Row>
              { access_level > TODO_MODE_NO_ACCESS ? (
              <>
 
-                 <TodoItemTableOperations handleInputChange={handleInputChange} handleAdd={handleAdd} itemInput={itemInput} accessLevel={access_level}/>
+                 <TodoItemTableOperations
+                     handleInputChange={handleInputChange}
+                     handleClearInput={handleClearInput}
+                     handleAdd={handleAdd}
+                     itemInput={itemInput}
+                     accessLevel={access_level}/>
                  <TodoItemTable todoItems={filteredTodos} accessLevel={access_level}/>
              </>
              ) : (
-                 <Empty resourceName={`privilege on "${todo_list.at(0).name}"`}></Empty>
+                 <Empty resourceName={`privilege on "${list.name}"`}></Empty>
              )}
          </>
      );

@@ -13,8 +13,6 @@ import {useUser} from "../features/authentication/useUser.js";
 import {useLogOut} from "../features/authentication/useLogInOut.js";
 import {useFetchTodoList} from "../features/todos/useCrudTodoList.js";
 
-import { useMediaQuery, MediaQuery } from 'react-responsive';
-
 const NavList = styled.ul`
     display: flex;
     flex-direction: column;
@@ -61,33 +59,65 @@ const StyledNavLink = styled(NavLink)`
     }
 `;
 
-function MainNav() {
+// Log Out is an action, not a page, so it is a <button> styled like the links.
+// (A NavLink without `to` points at the current page, so it was always "active".)
+const NavButton = styled.button`
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    background: none;
+    border: none;
+    border-radius: var(--border-radius-sm);
+
+    color: var(--color-grey-600);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.5; /* override the global "button:has(svg) { line-height: 0 }" */
+    padding: 1.2rem 2.4rem;
+    transition: all 0.3s;
+
+    &:hover {
+        color: var(--color-grey-800);
+        background-color: var(--color-grey-50);
+    }
+
+    & svg {
+        width: 2.4rem;
+        height: 2.4rem;
+        color: var(--color-grey-400);
+        transition: all 0.3s;
+    }
+
+    &:hover svg {
+        color: var(--color-brand-600);
+    }
+`;
+
+// showLabels: the parent (Sidebar) decides whether there is room for text labels.
+// onNavigate: called when a link is clicked, so the mobile drawer can close itself.
+function MainNav({ showLabels = true, onNavigate }) {
     const {isAuthenticated} = useUser();
-    const {logout} = useLogOut();
+    const {logout, isLoggingOut} = useLogOut();
     const {isLoading, todo_list} = useFetchTodoList();
-    const isDesktopOrLaptop = useMediaQuery({query: '(min-width: 1224px)'});
 
     return (
         <nav>
             <NavList>
-                <li><StyledNavLink to="/dashboard">
+                <li><StyledNavLink to="/dashboard" onClick={onNavigate}>
                     <HiOutlineHome/>
-                    <MediaQuery minWidth={1224}>
-                        <span>Home</span>
-                    </MediaQuery>
+                    {showLabels && <span>Home</span>}
                 </StyledNavLink></li>
-                <li><StyledNavLink to="/todo-list">
+                <li><StyledNavLink to="/todo-list" onClick={onNavigate}>
                     <GoChecklist/>
-                    <MediaQuery minWidth={1224}>
-                        <span>ToDo List</span>
-                    </MediaQuery>
+                    {showLabels && <span>ToDo List</span>}
                 </StyledNavLink>
                 </li>
                 {
-                    isAuthenticated && todo_list && todo_list.length > 0 && isDesktopOrLaptop && (
+                    isAuthenticated && todo_list && todo_list.length > 0 && showLabels && (
                         todo_list.map((list) =>
                             (<li key={list.list_id}>
-                                <StyledNavLink to={`/todo-list/${list.list_id}`} key={list.list_id}>
+                                <StyledNavLink to={`/todo-list/${list.list_id}`} onClick={onNavigate}>
                                     <LuSquareCheckBig/> <span>{list.name}</span>
                                 </StyledNavLink>
                             </li>)
@@ -103,12 +133,10 @@ function MainNav() {
                 {/*</StyledNavLink></li>*/}
                 {
                     isAuthenticated && (
-                        <li><StyledNavLink onClick={logout}>
+                        <li><NavButton onClick={() => logout()} disabled={isLoggingOut} aria-label="Log out">
                             <HiArrowRightOnRectangle/>
-                            <MediaQuery minWidth={1224}>
-                                <span>Log Out</span>
-                            </MediaQuery>
-                        </StyledNavLink>
+                            {showLabels && <span>Log Out</span>}
+                        </NavButton>
                         </li>
                     )
                 }
